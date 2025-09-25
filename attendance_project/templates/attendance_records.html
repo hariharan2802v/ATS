@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📅 View Attendance Records</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        h1 { color: darkblue; text-align: center; }
+        .form-control { padding: 6px 10px; font-size: 16px; margin: 5px; }
+        select, input[type="date"] { width: 250px; }
+        button { padding: 8px 15px; background: darkblue; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin: 5px 0; }
+        table { border-collapse: collapse; width: 60%; margin: 20px auto; font-size: 16px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background: #f2f2f2; }
+        .present { color: green; font-weight: bold; }
+        .absent { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>📅 View Attendance Records</h1>
+    
+
+    <!-- Date & Course Selection Form -->
+    <form method="GET" action="{{ url_for('view_attendance_records') }}" style="text-align:center;">
+        <label for="view_date">📅 Date:</label>
+        <input type="date" id="view_date" name="date" class="form-control" value="{{ selected_date or '' }}" required>
+
+        <label for="view_course">📚 Course:</label>
+        <select id="view_course" name="course" class="form-control" required>
+            {% for c in courses %}
+                <option value="{{ c }}" {% if selected_course == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <br>
+        <button type="submit">📅 View Attendance</button>
+    </form>
+
+    <!-- Attendance Records Table -->
+    {% if records %}
+        <table>
+            <tr>
+                <th>S.No</th>
+                <th>Student</th>
+                <th>Status</th>
+            </tr>
+            {% for i, (student, status) in enumerate(records.items(), start=1) %}
+            <tr>
+                <td>{{ i }}</td>
+                <td>{{ student }}</td>
+                <td>
+                    {% if status == 'P' %}
+                        <span class="present">✅ Present</span>
+                    {% elif status == 'A' %}
+                        <span class="absent">❌ Absent</span>
+                    {% else %}
+                        Not Marked
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        {% if selected_date and selected_course %}
+            <p style="text-align:center; font-weight:bold;">No records found for {{ selected_course }} on {{ selected_date }}.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

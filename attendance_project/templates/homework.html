@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Homework & Exercism Tracker</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #eef6ff, #f9f9f9);
+            color: #333;
+        }
+        h1 { color: #1e3d59; text-align: center; margin-bottom: 30px; }
+
+        /* Combined box */
+        .combined-box {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 30px;
+        }
+
+        .homework-section {
+            flex: 2;
+            border-right: 3px solid #ddd;
+            padding-right: 15px;
+        }
+
+        .exercism-section {
+            flex: 1;
+            padding-left: 15px;
+            border-left: 1px solid #eee;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 8px; overflow: hidden; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background-color: #34495e; color: white; }
+        tr:nth-child(even) { background-color: #f0f9ff; }
+        tr:nth-child(odd) { background-color: #fdf6ff; }
+
+        .marks-input, .tasks-input {
+            width: 90%;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .tasks-input { display: none; margin-top: 10px; }
+
+        button {
+            margin-top: 20px; 
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #1abc9c, #3498db);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover { background: linear-gradient(135deg, #16a085, #2980b9); transform: scale(1.05); }
+
+        .progress-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-completed {
+            background: green;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-not {
+            background: red;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .doubt-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+        }
+
+        input[type="date"], select, textarea {
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 16px;
+            width: 95%;
+            margin-bottom: 10px;
+        }
+
+        .records-section {
+            background: #fefcff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+            margin-top: 20px;
+            display: none;
+        }
+        .no-records { font-style: italic; color: #888; margin-top:10px; }
+    </style>
+</head>
+<body>
+    <h1>📘 Homework & Exercism Tracker - {{ current_date }}</h1>
+
+    <form method="POST">
+        <div class="combined-box">
+            <!-- Homework Section -->
+            <div class="homework-section">
+                <h2>📝 Homework Entry</h2>
+
+                <label><b>Date:</b></label>
+                <input type="date" name="date" value="{{ current_date }}" required />
+
+                <label><b>Course:</b></label>
+                <select name="course" required>
+                    {% for course in courses %}
+                    <option value="{{ course }}" {% if selected_course == course %}selected{% endif %}>{{ course }}</option>
+                    {% endfor %}
+                </select>
+
+                <label><b>Description:</b></label>
+                <textarea name="description" rows="3" placeholder="Enter homework details..."></textarea>
+
+                <h3 style="color:blue;">🔑 Teacher Section</h3>
+                <input type="password" id="teacherPass" placeholder="Enter Teacher Password" />
+                <button type="button" onclick="enableMarks()">🔓 Unlock Marks</button>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Marks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><b>{{ student }}</b></td>
+                        <td><input type="text" class="marks-input" name="{{ student }}_marks" placeholder="Marks" disabled /></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="doubt-box">
+                    <label><b>❓ Have any doubts?</b></label>
+                    <textarea name="doubt" rows="3" placeholder="Ask your question here..."></textarea>
+                </div>
+            </div>
+
+            <!-- Exercism Section -->
+            <div class="exercism-section">
+                <h2>💡 Exercism Tracker</h2>
+                <table>
+                    <thead>
+                        <tr style="background:#e67e22; color:white;">
+                            <th>Student</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><b>{{ student }}</b></td>
+                        <td>
+                            <div class="progress-buttons">
+                                <button type="button" class="btn-completed" onclick="toggleTasks('{{ student }}')">✅ Completed</button>
+                                <button type="button" class="btn-not" onclick="hideTasks('{{ student }}')">❌ Not Completed</button>
+                            </div>
+                            <textarea class="tasks-input" id="tasks_{{ student }}" name="{{ student }}_progress" rows="2" placeholder="Enter completed tasks..."></textarea>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Single Save Button -->
+        <button type="submit">✅ Save / Submit All</button>
+    </form>
+
+    <!-- View Records Button -->
+    <button id="toggleRecordsBtn">📂 View Records</button>
+
+    <!-- Records Section -->
+    <div class="records-section" id="recordsDiv">
+        <h2>📑 Homework & Exercism Records</h2>
+
+    
+        {% if homework_records %}
+            {% for date, courses_dict in homework_records.items() %}
+                {% for course, course_data in courses_dict.items() %}
+                <div class="record" data-date="{{ date }}" data-course="{{ course }}">
+                    <h3>📅 Date: {{ date }}</h3>
+                    <h4>📘 Course: {{ course }}</h4>
+                    {% if course_data.description %}
+                    <p><strong>📝 Description:</strong> {{ course_data.description }}</p>
+                    {% endif %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Marks</th>
+                                <th>Exercism Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student }}</td>
+                                <td>{{ course_data.marks.get(student, "N/A") }}</td>
+                                <td>{{ course_data.progress.get(student, "N/A") }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endfor %}
+            {% endfor %}
+        {% else %}
+            <p class="no-records">No records yet.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function enableMarks() {
+            const pass = document.getElementById("teacherPass").value;
+            if (pass === "teacher123") {
+                document.querySelectorAll(".marks-input").forEach(el => el.disabled = false);
+                alert("✅ Marks unlocked for teacher!");
+            } else {
+                alert("❌ Wrong password!");
+            }
+        }
+
+        function toggleTasks(student) {
+            document.getElementById("tasks_" + student).style.display = "block";
+        }
+        function hideTasks(student) {
+            document.getElementById("tasks_" + student).style.display = "none";
+        }
+
+        const toggleBtn = document.getElementById("toggleRecordsBtn");
+        const recordsDiv = document.getElementById("recordsDiv");
+        toggleBtn.addEventListener("click", () => {
+            if (recordsDiv.style.display === "none") {
+                recordsDiv.style.display = "block";
+                toggleBtn.textContent = "📂 Hide Records";
+            } else {
+                recordsDiv.style.display = "none";
+                toggleBtn.textContent = "📂 View Records";
+            }
+        });
+
+        function filterRecords() {
+            const selectedDate = document.getElementById("filterDate").value;
+            const selectedCourse = document.getElementById("filterCourse").value;
+
+            document.querySelectorAll(".records-section .record").forEach(rec => {
+                const recDate = rec.getAttribute("data-date");
+                const recCourse = rec.getAttribute("data-course");
+                if ((!selectedDate || selectedDate === recDate) && (!selectedCourse || selectedCourse === recCourse)) {
+                    rec.style.display = "block";
+                } else rec.style.display = "none";
+            });
+        }
+    </script>
+
+    <a href="{{ url_for('front') }}" style="display:block; margin-top:30px; text-align:center; text-decoration:none; font-weight:bold; color:white; background:darkorange; padding:12px 20px; border-radius:6px;">🏠 Back to Front Page</a>
+</body>
+</html>
